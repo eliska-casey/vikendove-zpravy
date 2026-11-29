@@ -1,0 +1,405 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Víkendové zprávy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* Layout: školní pracovní list. Nahoře čtyři karty témat, pod nimi text vlevo a úlohy vpravo (na telefonu pod sebou). */
+:root {
+  --bg: #EEF3F6;
+  --surface: #FFFFFF;
+  --ink: #14232B;
+  --muted: #475A64;
+  --line: #CFDAE1;
+  --accent: #0B6B6F;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #DCEEEF;
+  --mark: #FFE36B;
+  --pick: #CDE9EA;
+  --good: #17724A;
+  --good-bg: #DDF3E7;
+  --bad: #A8322A;
+  --bad-bg: #F9E1DE;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1A20; --surface: #15252D; --ink: #E7EFF3; --muted: #A0B3BD; --line: #2A3F49;
+    --accent: #5FD0C6; --accent-ink: #082126; --accent-soft: #17383C; --mark: #6A5810; --pick: #1D4448;
+    --good: #6FDDA5; --good-bg: #153A2A; --bad: #FF9E94; --bad-bg: #44211F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1A20; --surface: #15252D; --ink: #E7EFF3; --muted: #A0B3BD; --line: #2A3F49;
+  --accent: #5FD0C6; --accent-ink: #082126; --accent-soft: #17383C; --mark: #6A5810; --pick: #1D4448;
+  --good: #6FDDA5; --good-bg: #153A2A; --bad: #FF9E94; --bad-bg: #44211F;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 18px; line-height: 1.6;
+  padding-block: 24px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.12; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
+header h1 { font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 800; letter-spacing: -0.02em; }
+.date { margin: 6px 0 0; color: var(--muted); font-size: 1rem; }
+.total { min-width: 220px; flex: 0 1 280px; }
+.total .lbl { font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+.total .num { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.bar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 4px; }
+.bar > i { display: block; height: 100%; background: var(--accent); width: 0; }
+
+.tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 900px) { .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tab { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); text-decoration: none; color: var(--ink); min-width: 0; }
+.tab[aria-current="page"] { border-color: var(--accent); background: var(--accent-soft); }
+.tab .t { font-size: .78rem; text-transform: uppercase; letter-spacing: .09em; font-weight: 700; color: var(--muted); }
+.tab .h { font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; line-height: 1.2; }
+.tab .p { font-size: .88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tab .p.done { color: var(--good); font-weight: 700; }
+
+.read { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (min-width: 900px) { .read { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; } }
+.text, .tasks { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; min-width: 0; }
+@media (max-width: 480px) { .text, .tasks { padding: 18px; } }
+.tag { margin: 0 0 8px; font-size: .82rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; color: var(--accent); }
+.text h2 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); font-weight: 800; letter-spacing: -0.015em; }
+.lede { color: var(--muted); font-size: 1.05rem; margin: 10px 0 18px; }
+.body { position: relative; font-size: 1.12rem; line-height: 1.75; max-width: 66ch; }
+.body p { margin: 0 0 1em; }
+.sn { cursor: pointer; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.sn.pick { background: var(--pick); }
+.sn.ev { background: var(--mark); box-shadow: 0 0 0 2px var(--mark); }
+.gl { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: help; text-decoration: underline dotted var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; font-weight: 600; }
+#pop { position: absolute; z-index: 5; width: max-content; background: var(--ink); color: var(--bg); padding: 10px 12px; border-radius: 8px; font-size: .95rem; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.note { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 14px; border-radius: 0 8px 8px 0; margin: 18px 0 0; font-size: 1rem; }
+.note strong { display: block; font-family: var(--font-display); }
+.tip, .src { font-size: .92rem; color: var(--muted); margin: 18px 0 0; }
+.src a { overflow-wrap: anywhere; }
+
+.tasks h3 { font-size: 1.5rem; font-weight: 800; }
+.tasks .sub { color: var(--muted); font-size: .95rem; margin: 4px 0 16px; }
+.qs { list-style: none; counter-reset: q; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
+.q { counter-increment: q; padding-top: 18px; border-top: 1px solid var(--line); }
+.q:first-child { border-top: 0; padding-top: 0; }
+.qt { margin: 0 0 10px; font-weight: 600; }
+.qt::before { content: counter(q) ". "; color: var(--accent); font-weight: 700; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { display: flex; align-items: flex-start; gap: 8px; text-align: left; font: inherit; font-size: 1rem; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 8px; padding: 10px 12px; cursor: pointer; width: 100%; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.ok { background: var(--good-bg); border-color: var(--good); }
+.opt.bad { background: var(--bad-bg); border-color: var(--bad); }
+.mk { font-weight: 800; flex: none; }
+.opt.ok .mk { color: var(--good); }
+.opt.bad .mk { color: var(--bad); }
+.why { margin: 8px 0 0; font-size: .95rem; padding: 8px 10px; border-radius: 6px; }
+.why.g { background: var(--good-bg); }
+.why.b { background: var(--bad-bg); }
+.numrow { display: flex; gap: 8px; flex-wrap: wrap; }
+input[type="text"], textarea { font: inherit; font-size: 1rem; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+input[type="text"] { width: 9rem; }
+textarea { width: 100%; min-height: 96px; resize: vertical; }
+.btn { font: inherit; font-weight: 700; font-size: .98rem; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
+.model { margin: 10px 0 0; padding: 10px 12px; background: var(--accent-soft); border-radius: 8px; font-size: .97rem; }
+.model b { display: block; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+.actions { margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.result { font-weight: 700; font-variant-numeric: tabular-nums; }
+footer { color: var(--muted); font-size: .92rem; max-width: 70ch; }
+</style>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Víkendové zprávy</h1>
+      <p class="date">Čtyři zprávy ze soboty 28. a neděle 29. listopadu 2026, přepsané pro čtenáře kolem dvanácti let</p>
+    </div>
+    <div class="total" aria-live="polite">
+      <div class="lbl">Správně celkem</div>
+      <div class="num" id="totalNum">0 z 0</div>
+      <div class="bar" aria-hidden="true"><i id="totalBar"></i></div>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Témata"></nav>
+  <main id="panel"></main>
+  <footer>
+    Pro učitele: každý text zabere zhruba dvě minuty čtení. Uzavřené otázky se vyhodnotí hned, u otevřených si žák po napsání odpovědi zobrazí ukázku. Texty jsou volně přepsané ze zpravodajských článků a zjednodušené, odkazy na zdroje jsou pod každým z nich.
+  </footer>
+</div>
+
+<script>
+var A = [
+{
+  id: "hrad", tag: "Kultura, sobota 28. 11.", min: 2,
+  title: "Hrad otevřel sály, které bývají zavřené",
+  lede: "V sobotu se lidé mohli podívat do vánočně vyzdobených reprezentačních prostor Pražského hradu.",
+  p: [
+    [["s1", "V sobotu 28. listopadu se na Pražském hradě konal [[den otevřených dveří|den otevřených dveří: akce, při které se veřejnosti zpřístupní místa, kam se jinak nedostane]]. Lidé nahlédli do reprezentačních sálů, které jsou běžně nepřístupné."],
+     ["s2", "Sály byly vyzdobené na Vánoce a výzdoba byla letos laděná do zlatých tónů."]],
+    [["s3", "Prohlídka začínala u Matyášovy brány. Vedla přes Plečnikovu sloupovou síň do Rothmayerova sálu, Španělského sálu nebo Rudolfovy galerie."],
+     ["s4", "Návštěvníci mohli nahlédnout i do Trůnního sálu, Habsburského salonu a Zrcadlového salonu."],
+     ["s5", "Na stěnách visely fotografie z akcí z uplynulých měsíců, třeba z návštěv zahraničních státníků."]],
+    [["s6", "Reprezentační prostory navštívilo 9 532 lidí. Na jarním dni otevřených dveří jich bylo zhruba 11 000."],
+     ["s7", "Ráno se před hradem vytvořila fronta. Sahala přes Hradčanské náměstí až k rakouskému velvyslanectví."]],
+    [["s8", "Zdarma byly otevřené také Jižní zahrady, katedrála svatého Víta, Starý královský palác, bazilika svatého Jiří a Zlatá ulička."],
+     ["s9", "V Císařské konírně připravilo Divadlo bratří Formanů adventní labyrint. Jeho hlavním motivem je badatelna astronoma Johannesa Keplera. Najdete v něm kabinet vědeckých hraček, astronomickou pozorovatelnu s výhledem na Betlémský kopec a prostor pro výtvarné dílny."],
+     ["s10", "Do reprezentačních prostor se lidé podívají znovu na jaře 2027."]]
+  ],
+  note: null,
+  src: [["ČT24: Den otevřených dveří na Hradě ukázal vánočně vyzdobené reprezentační prostory", "https://ct24.ceskatelevize.cz/clanek/regiony/hlavni-mesto-praha/den-otevrenych-dveri-na-hrade-ukazal-vanocne-vyzdobene-reprezentacni-prostory-380031"]],
+  q: [
+    { type: "mc", q: "Kdy se den otevřených dveří na Pražském hradě konal?", opts: ["V sobotu 28. listopadu", "V neděli 29. listopadu", "Na jaře 2027"], a: 0, ev: "s1", why: "Text začíná větou, že se akce konala v sobotu 28. listopadu." },
+    { type: "mc", q: "V jakých barvách byla letos výzdoba sálů?", opts: ["Ve zlatých tónech", "Ve stříbrných tónech", "V červených tónech"], a: 0, ev: "s2", why: "Výzdoba byla laděná do zlatých tónů." },
+    { type: "mc", q: "Co je hlavním motivem adventního labyrintu v Císařské konírně?", opts: ["Dílna zlatníka", "Badatelna astronoma Johannesa Keplera", "Kuchyně hradní služebnictva"], a: 1, ev: "s9", why: "Labyrint je postavený kolem badatelny astronoma Johannesa Keplera." },
+    { type: "tf", q: "Do reprezentačních sálů se lidé běžně dostanou každý den.", a: false, ev: "s1", why: "Sály jsou běžně nepřístupné. Proto je akce výjimečná." },
+    { type: "tf", q: "Fronta ráno sahala přes Hradčanské náměstí.", a: true, ev: "s7", why: "Fronta se táhla až k rakouskému velvyslanectví." },
+    { type: "num", q: "Na jaře přišlo zhruba 11 000 lidí a v sobotu 9 532. Kolik je rozdíl, když spočítáš 11 000 − 9 532?", a: 1468, ev: "s6", why: "11 000 − 9 532 = 1 468. Údaj o jaru je ale jen přibližný, takže jde o zhruba tolik." },
+    { type: "open", q: "Proč podle tebe hrad otevírá tyto sály jen občas a ne každý den? Napiš dva možné důvody.", model: "Sály se používají pro státní návštěvy a slavnostní události. Kdyby tam chodily davy každý den, bylo by těžké hlídat cenné věci, potřebovalo by to hodně pracovníků a sály by se rychleji opotřebovaly." }
+  ]
+},
+{
+  id: "strom", tag: "Advent, sobota 28. 11.", min: 2,
+  title: "Vánoční strom rozzářila světelná animace",
+  lede: "Na Staroměstském náměstí v Praze začaly vánoční trhy a rozsvítil se velký strom.",
+  p: [
+    [["s1", "V sobotu 28. listopadu začaly na Staroměstském náměstí v Praze [[vánoční trhy|vánoční trhy: venkovní stánky s dárky, jídlem a ozdobami, které se konají před Vánoci]]. Náměstí se postupně zaplnilo lidmi."],
+     ["s2", "Rozsvítil se také velký vánoční strom."]],
+    [["s3", "Strom rozzářila [[světelná animace|světelná animace: pohyblivý obraz vytvořený světly nebo promítáním]]. Má velký úspěch."],
+     ["s4", "V dalších dnech se bude animace opakovat každé odpoledne v hodinových intervalech."]],
+    [["s5", "Kvůli bezpečnosti posílila policie na náměstí hlídky."]],
+    [["s6", "Vánoční stromy se rozsvítily i v jiných městech. V Ostravě zazářil strom na Masarykově náměstí v sobotu, v Brně na náměstí Svobody už v pátek."],
+     ["s7", "V Brně se kvůli davům lidí přes náměstí nejezdilo tramvajemi."]]
+  ],
+  note: null,
+  src: [["ČT24: Vánoční strom na Staroměstském náměstí v Praze rozzářila světelná animace", "https://ct24.ceskatelevize.cz/clanek/domaci/vanocni-strom-na-staromestskem-namesti-v-praze-rozzarila-svetelna-animace-380040"]],
+  q: [
+    { type: "mc", q: "Co začalo v sobotu na Staroměstském náměstí?", opts: ["Vánoční trhy", "Lyžařská sezona", "Konference o klimatu"], a: 0, ev: "s1", why: "V sobotu začaly na náměstí vánoční trhy." },
+    { type: "mc", q: "Jak často se bude animace v dalších dnech opakovat?", opts: ["Každé odpoledne v hodinových intervalech", "Jednou týdně", "Jen o víkendech večer"], a: 0, ev: "s4", why: "Animace se bude opakovat každé odpoledne v hodinových intervalech." },
+    { type: "mc", q: "Proč v Brně nejezdily tramvaje přes náměstí?", opts: ["Kvůli davům lidí", "Kvůli sněhu", "Kvůli opravě koleje"], a: 0, ev: "s7", why: "Na náměstí se sešlo hodně lidí, proto tramvaje přes něj nejely." },
+    { type: "tf", q: "Brněnský strom se rozsvítil dřív než ostravský.", a: true, ev: "s6", why: "Brno rozsvěcelo v pátek, Ostrava v sobotu." },
+    { type: "tf", q: "Policie na Staroměstském náměstí posílila hlídky.", a: true, ev: "s5", why: "Policie posílila hlídky kvůli bezpečnosti." },
+    { type: "num", q: "Trhy začaly 28. listopadu. Kolik dní je od tohoto dne do Štědrého dne 24. prosince?", a: 26, ev: "s1", why: "Do konce listopadu zbývají 2 dny (29. a 30.) a do 24. prosince dalších 24 dní. 2 + 24 = 26." },
+    { type: "open", q: "Proč podle tebe policie posiluje hlídky tam, kde se sejde hodně lidí? Napiš dva důvody.", model: "Ve velkém davu hrozí tlačenice, ztracené děti nebo drobné krádeže. Policisté mohou rychle pomoci a dohlédnout, aby lidé byli v bezpečí." }
+  ]
+},
+{
+  id: "ohnostroje", tag: "Svět, neděle 29. 11.", min: 3,
+  title: "Švýcaři rozhodují o zákazu hlasitých ohňostrojů",
+  lede: "Dnes hlasují v celostátním referendu. Zákaz podporují ochránci zvířat, odpůrci varují před zásahem do tradic.",
+  p: [
+    [["s1", "V neděli 29. listopadu hlasují Švýcaři v [[referendu|referendum: hlasování, ve kterém lidé přímo rozhodují o jedné otázce]] o zákazu hlasitých ohňostrojů v celé zemi."],
+     ["s2", "Zakázané by bylo prodávat i používat ohňostroje, které dělají velký hluk. Povolené by zůstaly tiché věci, například prskavky nebo takzvané sopky."],
+     ["s3", "[[Kantony|kanton: Švýcarsko se skládá z 26 kantonů, každý má vlastní pravidla, podobně jako u nás kraje]] by mohly povolit výjimky pro velké oslavy, třeba pro státní svátek 1. srpna."]],
+    [["s4", "Zákaz navrhli lidé, kteří shromáždili přes 137 000 platných podpisů."],
+     ["s5", "Změna ústavy projde, jen když ji podpoří většina hlasujících a také většina kantonů."]],
+    [["s6", "Zastánci říkají, že hlasité rány děsí domácí mazlíčky, divoká zvířata i zvířata na farmách. Ochránci zvířat mluví o čistém stresu a v nejhorším případě i o zranění nebo úhynu zvířat."],
+     ["s7", "Ohňostroje také vypouštějí do vzduchu prach obsahující kovy. Podle odhadu švýcarského úřadu pro životní prostředí je to 200 až 400 tun jemného prachu ročně, tedy dvě až tři procenta švýcarských prachových částic."]],
+    [["s8", "Odpůrci, mezi nimi vláda a většina parlamentu, tvrdí, že zákaz jde příliš daleko. Ohňostroje podle nich patří k tradici a kantony si už dnes mohou pravidla nastavit samy."],
+     ["s9", "V Nizozemsku platí od léta 2026 celostátní zákaz ohňostrojů pro veřejnost."]]
+  ],
+  note: ["Co ještě nevíme", "Když se tento text psal, výsledek hlasování ještě nebyl znám. Zkus ho dohledat ve zprávách a ověř, jestli zákaz prošel."],
+  src: [["Bluewin: Fireworks initiative, everything you need to know", "https://www.bluewin.ch/en/news/switzerland/fireworks-initiative-everything-you-need-to-know-about-the-fireworks-ban-li.3630399"],
+        ["Euro Weekly News: Switzerland votes on a nationwide fireworks ban", "https://euroweeklynews.com/2026/10/29/switzerland-votes-on-a-nationwide-fireworks-ban-to-give-scared-pets-some-peace/"]],
+  q: [
+    { type: "mc", q: "O čem Švýcaři hlasují?", opts: ["O zákazu hlasitých ohňostrojů", "O zákazu domácích zvířat", "O zákazu silvestrovských oslav"], a: 0, ev: "s1", why: "Hlasují o zákazu hlasitých ohňostrojů v celé zemi." },
+    { type: "mc", q: "Co by zůstalo povolené?", opts: ["Prskavky a sopky", "Všechny rachejtle", "Žádné ohňostroje"], a: 0, ev: "s2", why: "Povolené by zůstaly tiché věci, například prskavky nebo sopky." },
+    { type: "mc", q: "Kolik platných podpisů shromáždili navrhovatelé zákazu?", opts: ["Přes 1 370", "Přes 137 000", "Přes 13 milionů"], a: 1, ev: "s4", why: "Navrhovatelé shromáždili přes 137 000 platných podpisů." },
+    { type: "tf", q: "Zákaz by se týkal i prskavek.", a: false, ev: "s2", why: "Prskavky jsou příklad tichých věcí, které by zůstaly povolené." },
+    { type: "tf", q: "Změna ústavy projde, jen když ji podpoří většina hlasujících a také většina kantonů.", a: true, ev: "s5", why: "Musí souhlasit obojí, většina lidí i většina kantonů." },
+    { type: "num", q: "Ohňostroje ve Švýcarsku vytvoří odhadem 200 až 400 tun prachu za rok. Kolik tun by to bylo za pět let při nejvyšším odhadu?", a: 2000, ev: "s7", why: "Nejvyšší odhad je 400 tun za rok, takže 400 × 5 = 2 000 tun." },
+    { type: "open", q: "Napiš jeden argument pro zákaz a jeden proti. Který ti připadá silnější a proč?", model: "Pro: hlasité rány děsí zvířata a ohňostroje vypouštějí do vzduchu prach s kovy. Proti: ohňostroje jsou tradice a kantony už dnes mohou pravidla nastavit samy. Silnější argument může být každý, důležité je, abys svou volbu zdůvodnil." }
+  ]
+},
+{
+  id: "euro7", tag: "Technika, neděle 29. 11.", min: 3,
+  title: "Nová pravidla pro čistší auta",
+  lede: "Od neděle platí norma Euro 7. Hlídá nejen výfuk, ale poprvé i prach z brzd a pneumatik.",
+  p: [
+    [["s1", "V neděli 29. listopadu začíná platit nová evropská [[norma|norma: pravidlo, které určuje, co musí auto splňovat, aby mohlo na silnici]] Euro 7. Zatím se týká jen nově navržených typů osobních aut a lehkých dodávek."],
+     ["s2", "Všechna nově [[registrovaná|registrace: zapsání nového auta do úředního seznamu, aby mohlo jezdit]] auta ji musí splňovat od 29. listopadu 2027."]],
+    [["s3", "Norma hlídá [[emise|emise: látky, které auto vypouští do ovzduší]] nejen z výfuku. Poprvé omezuje i prach, který vzniká při opotřebení brzd a pneumatik."],
+     ["s4", "Týká se to i elektroaut, přestože výfuk nemají."]],
+    [["s5", "Pro brzdy a pneumatiky platí limity na ujetý kilometr. Pro elektroauta jsou to 3 [[miligramy|miligram: tisícina gramu]] na kilometr, pro většinu aut se spalovacím motorem a pro hybridy 7 miligramů a pro velké dodávky 11 miligramů."],
+     ["s6", "Norma také určuje, jak dlouho musí vydržet baterie a celé auto, a to v ujetých kilometrech i v letech."]],
+    [["s7", "Limity pro výfukové plyny osobních aut zůstávají stejné jako u předchozí normy Euro 6. Přísnější jsou pravidla pro pevné částice."],
+     ["s8", "Nová auta se kvůli normě zřejmě zdraží. Evropská komise odhadovala zdražení v řádu tisíců korun. Automobilky tvrdí, že to může být mnohem víc. Shoda zatím není."]]
+  ],
+  note: null,
+  src: [["Echo24: V listopadu začne platit emisní norma Euro 7", "https://echo24.cz/a/HWPGQ/zpravy-ekonomika-v-listopadu-zacne-platit-emisni-norma-euro-7-automobily-elektromobily-eu"],
+        ["ČT24: O čem plánujeme informovat v neděli 29. listopadu", "https://ct24.ceskatelevize.cz/clanek/media/o-cem-planujeme-informovat-347173"]],
+  q: [
+    { type: "mc", q: "Od kdy se Euro 7 týká nově navržených typů osobních aut?", opts: ["Od 29. listopadu 2026", "Od 29. listopadu 2027", "Od 1. ledna 2035"], a: 0, ev: "s1", why: "Pro nové typy aut platí norma od 29. listopadu 2026. Pro všechna nově registrovaná auta až o rok později." },
+    { type: "mc", q: "Co norma hlídá poprvé?", opts: ["Prach z brzd a pneumatik", "Barvu laku", "Hlasitost rádia"], a: 0, ev: "s3", why: "Prach z brzd a pneumatik se dosud neregulovala." },
+    { type: "mc", q: "Jaký limit na brzdy a pneumatiky platí pro elektroauta?", opts: ["3 mg na kilometr", "7 mg na kilometr", "11 mg na kilometr"], a: 0, ev: "s5", why: "Pro elektroauta je limit 3 miligramy na kilometr. 7 platí pro většinu spalovacích aut a hybridů, 11 pro velké dodávky." },
+    { type: "tf", q: "Elektroauta jsou z nové normy vyňatá, protože nemají výfuk.", a: false, ev: "s4", why: "Norma se týká i elektroaut, protože i ta mají brzdy a pneumatiky." },
+    { type: "tf", q: "Všechna nově registrovaná auta musí Euro 7 splnit od 29. listopadu 2027.", a: true, ev: "s2", why: "Tak to říká druhá věta textu." },
+    { type: "num", q: "Elektroauto smí vypustit z brzd a pneumatik nejvýše 3 mg prachu na kilometr. Kolik miligramů je to na 100 km?", a: 300, ev: "s5", why: "3 mg × 100 km = 300 mg." },
+    { type: "open", q: "Proč je podle tebe důležité hlídat i prach z brzd a pneumatik, a ne jen výfuk? Co by se stalo, kdyby se hlídal jen výfuk?", model: "I auta bez výfuku, třeba elektroauta, znečišťují vzduch jemným prachem z brzd a pneumatik. Kdyby se hlídal jen výfuk, tento prach by zůstal bez omezení a vzduch by se čistil jen napůl." }
+  ]
+}
+];
+
+var S = {};
+A.forEach(function (a) { S[a.id] = { ans: {}, open: {}, hl: {} }; });
+var cur = A[0].id;
+var $ = function (s) { return document.querySelector(s); };
+function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function glossify(t) {
+  return t.replace(/\[\[(.+?)\|(.+?)\]\]/g, function (m, w, d) {
+    return '<button type="button" class="gl" data-def="' + esc(d) + '">' + w + "</button>";
+  });
+}
+function graded(a) { return a.q.filter(function (q) { return q.type !== "open"; }); }
+function stats(a) {
+  var tot = 0, ans = 0, ok = 0;
+  a.q.forEach(function (q, i) {
+    if (q.type === "open") return;
+    tot++;
+    var r = S[a.id].ans[i];
+    if (r) { ans++; if (r.correct) ok++; }
+  });
+  return { tot: tot, ans: ans, ok: ok };
+}
+function evSet(a) {
+  var s = {};
+  a.q.forEach(function (q, i) { if (S[a.id].ans[i] && q.ev) s[q.ev] = true; });
+  return s;
+}
+function textHTML(a) {
+  var ev = evSet(a), hl = S[a.id].hl;
+  return a.p.map(function (par) {
+    return "<p>" + par.map(function (x) {
+      var id = x[0];
+      return '<span class="sn' + (ev[id] ? " ev" : "") + (hl[id] ? " pick" : "") + '" data-s="' + id + '">' + glossify(x[1]) + "</span>";
+    }).join(" ") + "</p>";
+  }).join("");
+}
+function qHTML(a, q, i) {
+  var st = S[a.id], r = st.ans[i], o = st.open[i] || {};
+  var h = '<li class="q"><p class="qt">' + q.q + "</p>";
+  if (q.type === "mc" || q.type === "tf") {
+    var opts = q.type === "tf" ? ["Pravda", "Nepravda"] : q.opts;
+    var right = q.type === "tf" ? (q.a ? 0 : 1) : q.a;
+    h += '<div class="opts">' + opts.map(function (t, k) {
+      var c = "opt", m = "";
+      if (r) {
+        if (k === right) { c += " ok"; m = '<span class="mk" aria-hidden="true">✓</span>'; }
+        else if (k === r.choice) { c += " bad"; m = '<span class="mk" aria-hidden="true">✗</span>'; }
+      }
+      return '<button type="button" class="' + c + '" data-act="pick" data-q="' + i + '" data-i="' + k + '"' + (r ? " disabled" : "") + ">" + m + "<span>" + t + "</span></button>";
+    }).join("") + "</div>";
+    if (r) h += '<p class="why ' + (r.correct ? "g" : "b") + '">' + (r.correct ? "Správně. " : "Tentokrát ne. ") + q.why + "</p>";
+  } else if (q.type === "num") {
+    h += '<div class="numrow"><input type="text" inputmode="numeric" id="n-' + a.id + "-" + i + '" data-qi="' + i + '" value="' + esc(o.text || "") + '" aria-label="Tvoje odpověď"' + (r ? " disabled" : "") + '>' +
+      '<button type="button" class="btn" data-act="num" data-q="' + i + '"' + (r ? " disabled" : "") + ">Zkontrolovat</button></div>";
+    if (r) h += '<p class="why ' + (r.correct ? "g" : "b") + '">' + (r.correct ? "Správně. " : "Tentokrát ne. ") + q.why + "</p>";
+  } else {
+    h += '<textarea id="t-' + a.id + "-" + i + '" data-qi="' + i + '" placeholder="Napiš odpověď vlastními slovy…" aria-label="Tvoje odpověď">' + esc(o.text || "") + "</textarea>";
+    if (o.shown) h += '<div class="model"><b>Ukázka odpovědi</b>' + q.model + "</div>";
+    else h += '<div class="actions"><button type="button" class="btn ghost" data-act="show" data-q="' + i + '">Ukázat ukázku odpovědi</button></div>';
+  }
+  return h + "</li>";
+}
+function render() {
+  var a = A.filter(function (x) { return x.id === cur; })[0];
+  var tT = 0, tO = 0;
+  $("#tabs").innerHTML = A.map(function (x) {
+    var s = stats(x);
+    tT += s.tot; tO += s.ok;
+    var done = s.ans === s.tot;
+    return '<a class="tab" href="#' + x.id + '"' + (x.id === cur ? ' aria-current="page"' : "") + '><span class="t">' + x.tag + '</span><span class="h">' + x.title + '</span><span class="p' + (done ? " done" : "") + '">' + (done ? "Hotovo: " : "") + s.ok + " z " + s.tot + " správně</span></a>";
+  }).join("");
+  $("#totalNum").textContent = tO + " z " + tT;
+  $("#totalBar").style.width = (tT ? Math.round(100 * tO / tT) : 0) + "%";
+  var st = stats(a);
+  $("#panel").innerHTML =
+    '<article class="read"><div class="text"><p class="tag">' + a.tag + " · " + a.min + ' minuty čtení</p><h2>' + a.title + '</h2><p class="lede">' + a.lede + '</p>' +
+    '<div class="body" id="body">' + textHTML(a) + "</div>" +
+    (a.note ? '<div class="note"><strong>' + a.note[0] + "</strong>" + a.note[1] + "</div>" : "") +
+    '<p class="tip">Klepni na tečkovaně podtržené slovo a zobrazí se vysvětlení. Klepnutím na větu ji zvýrazníš. Žlutě se označí věta, ze které vyplývá tvoje odpověď.</p>' +
+    '<p class="src">Zdroje: ' + a.src.map(function (s) { return '<a href="' + s[1] + '" target="_blank" rel="noopener">' + s[0] + "</a>"; }).join("; ") + "</p></div>" +
+    '<div class="tasks"><h3>Úlohy</h3><p class="sub">Odpověz a zjisti, jestli ses v textu vyznal.</p><ol class="qs">' +
+    a.q.map(function (q, i) { return qHTML(a, q, i); }).join("") +
+    '</ol><div class="actions"><span class="result" aria-live="polite">' + st.ok + " z " + st.tot + ' správně</span><button type="button" class="btn ghost" data-act="reset">Vymazat odpovědi</button></div></div></article>';
+}
+function showPop(btn) {
+  var body = $("#body"), pop = $("#pop");
+  if (!pop) { pop = document.createElement("div"); pop.id = "pop"; pop.setAttribute("role", "note"); body.appendChild(pop); }
+  var d = btn.getAttribute("data-def");
+  if (!pop.hidden && pop.getAttribute("data-for") === d) { pop.hidden = true; return; }
+  pop.textContent = d; pop.hidden = false; pop.setAttribute("data-for", d);
+  var b = body.getBoundingClientRect(), r = btn.getBoundingClientRect();
+  var mw = Math.min(300, b.width);
+  pop.style.maxWidth = mw + "px";
+  var left = Math.max(0, Math.min(r.left - b.left, b.width - mw));
+  pop.style.left = left + "px";
+  pop.style.top = (r.bottom - b.top + 6) + "px";
+}
+function curA() { return A.filter(function (x) { return x.id === cur; })[0]; }
+function checkNum(i) {
+  var a = curA(), q = a.q[i], el = document.getElementById("n-" + a.id + "-" + i);
+  var raw = (el.value || "").replace(/\s/g, "").replace(",", ".");
+  if (raw === "" || isNaN(Number(raw))) return;
+  var v = Number(raw);
+  S[a.id].open[i] = { text: el.value };
+  S[a.id].ans[i] = { choice: v, correct: Math.abs(v - q.a) < 1e-9 };
+  render();
+}
+document.addEventListener("click", function (e) {
+  var g = e.target.closest(".gl");
+  if (g) { showPop(g); return; }
+  var pop = $("#pop");
+  if (pop && !e.target.closest("#pop")) pop.hidden = true;
+  var act = e.target.closest("[data-act]");
+  if (act) {
+    var a = curA(), kind = act.getAttribute("data-act"), i = +act.getAttribute("data-q");
+    if (kind === "pick") {
+      var q = a.q[i], k = +act.getAttribute("data-i");
+      var right = q.type === "tf" ? (q.a ? 0 : 1) : q.a;
+      S[a.id].ans[i] = { choice: k, correct: k === right };
+      render();
+    } else if (kind === "num") { checkNum(i); }
+    else if (kind === "show") { S[a.id].open[i] = Object.assign(S[a.id].open[i] || {}, { shown: true }); render(); }
+    else if (kind === "reset") { S[a.id].ans = {}; render(); }
+    return;
+  }
+  var sn = e.target.closest(".sn");
+  if (sn) {
+    var id = sn.getAttribute("data-s"), hl = S[cur].hl;
+    hl[id] = !hl[id];
+    sn.classList.toggle("pick", !!hl[id]);
+  }
+});
+document.addEventListener("input", function (e) {
+  var el = e.target, qi = el.getAttribute && el.getAttribute("data-qi");
+  if (qi !== null && qi !== undefined) {
+    S[cur].open[qi] = Object.assign(S[cur].open[qi] || {}, { text: el.value });
+  }
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") { var p = $("#pop"); if (p) p.hidden = true; }
+  if (e.key === "Enter" && e.target.id && e.target.id.indexOf("n-") === 0) {
+    e.preventDefault(); checkNum(+e.target.getAttribute("data-qi"));
+  }
+});
+function fromHash() {
+  var h = location.hash.replace("#", "");
+  if (S[h]) cur = h;
+  render();
+}
+window.addEventListener("hashchange", fromHash);
+fromHash();
+</script>
+
+
+</body></html>
